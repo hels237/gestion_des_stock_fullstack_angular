@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  database:
+    image: postgres:15-alpine
+    container_name: gestion-stock-db
+    environment:
+      POSTGRES_DB: gestion_des_stock_angular
+      POSTGRES_USER: gestion_user
+      POSTGRES_PASSWORD: gestion_password
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - gestion-network
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: gestion-stock-backend
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://database:5432/gestion_des_stock_angular
+      SPRING_DATASOURCE_USERNAME: gestion_user
+      SPRING_DATASOURCE_PASSWORD: gestion_password
+    ports:
+      - "8080:8080"
+    depends_on:
+      - database
+    networks:
+      - gestion-network
+
+  frontend:
+    build:
+      context: ./Frontend-gs
+      dockerfile: Dockerfile
+    container_name: gestion-stock-frontend
+    ports:
+      - "4200:80"
+    depends_on:
+      - backend
+    networks:
+      - gestion-network
+
+volumes:
+  postgres_data:
+
+networks:
+  gestion-network:
+    driver: bridge
